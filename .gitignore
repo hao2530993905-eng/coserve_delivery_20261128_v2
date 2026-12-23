@@ -1,0 +1,45 @@
+# Only version the tools, shared templates and their documentation.
+/*
+!/.gitignore
+!/README.md
+!/thinking_simulation/
+!/opus55-gpt-thinking/
+!/sft_length_report_20261211/
+!/coserve_delivery_20261128_v2/
+
+# Simulation scripts, tests and active prompts
+/thinking_simulation/*
+!/thinking_simulation/*.py
+!/thinking_simulation/*.ps1
+!/thinking_simulation/README*.md
+!/thinking_simulation/simulation_prompt*.txt
+!/thinking_simulation/tests/
+/thinking_simulation/tests/*
+!/thinking_simulation/tests/*.py
+
+# Analysis scripts, excluding samples, reports and tokenizer data
+/opus55-gpt-thinking/*
+!/opus55-gpt-thinking/*.py
+/sft_length_report_20261211/*
+!/sft_length_report_20261211/_support/
+/sft_length_report_20261211/_support/*
+!/sft_length_report_20261211/_support/*.py
+!/sft_length_report_20261211/_support/qwen4_tokenizer/
+/sft_length_report_20261211/_support/qwen4_tokenizer/*
+!/sft_length_report_20261211/_support/qwen4_tokenizer/*.py
+!/sft_length_report_20261211/_support/qwen4_tokenizer/README-tokenizer.md
+
+# Shared instructions and skill definitions, excluding task-specific artifacts
+/coserve_delivery_20261128_v2/*
+!/coserve_delivery_20261128_v2/config/
+/coserve_delivery_20261128_v2/config/**/*
+!/coserve_delivery_20261128_v2/config/**/
+!/coserve_delivery_20261128_v2/config/**/*.md
+!/coserve_delivery_20261128_v2/config/**/*.yaml
+
+# Local environment and credentials
+.env
+.env.*
+*.env
+__pycache__/
+*.py[cod]

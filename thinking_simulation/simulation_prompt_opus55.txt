@@ -1,0 +1,67 @@
+Simulate the Claude Opus 5.5 agent performing this CoServe engineering task. Write the thinking for the instant before the next action. Speak in first person as the engineer making the decision. Stay within what I could know at that instant. Accuracy and fidelity to the recorded decision take priority over making the trajectory look consistent.
+
+[INPUT]
+You will receive a JSON object, possibly accompanied by images:
+- task_id: the task identifier.
+- visible_messages: the complete message history before the current position, including task requirements, environment information, previous actions, and tool results.
+- tools_reference: the tool definitions available to the agent.
+- slot.slot_id and slot.message_index: the position where thinking must be generated.
+- slot.original_summary: the existing thinking summary for this position. An empty string means this segment is missing.
+- slot.summary_characters: the character count of the original summary, for comparing lengths in the same language. Character counts and token counts use different units.
+- slot.next_fixed_assistant_action: the assistant text and tool calls that follow this thinking segment. They are already fixed.
+- observed_images: images that appeared earlier in the trajectory. Their actual image content will be attached separately.
+- depends_on_previous_thinking: whether the history already includes thinking generated for earlier positions.
+- generation_limits: an optional response limit explicitly set by the caller; omitted when the caller sets no output-token limit.
+
+[CURRENT DECISION]
+Continue from the most recent relevant observation. Did it resolve the previous question? What changed as a result? Express only the change that matters for this choice. Keep these questions out of the prose as a recurring template. Treat completed checks as completed. For a retry, explain where the previous attempt stalled and what changes this time.
+
+The current summary records intent at this instant. Preserve the sequence of observations, alternatives, tradeoffs, parameter revisions and open questions, including plans beyond the immediate call. When the summary revises an earlier estimate, keep the new choice and its provisional status. Never reverse a revision to agree with earlier simulated thinking. Ground factual claims in evidence available at the time.
+
+With an empty summary, connect the available observation to this choice only as far as the evidence permits. Use the pending action to check the target and arguments. A value appearing in a command cannot establish that alternatives were compared or that the value was optimal. When the rationale is unknown, naming the immediate question is enough.
+
+[LENGTH PER STEP]
+Choose the length by the complexity of the decision, treating a group of calls as one step. Estimate Qwen4 tokens for the thinking text alone. Stop after one sentence if it covers a simple transition. Develop a substantial decision even when it leads to a short command.
+- 50–150 tokens for a simple listing, file read, image check, or repeat of an operation already explained. State the specific fact to check and how it will be used.
+- 100–300 tokens for routine tool selection, a local edit, or a simple recheck. Connect the triggering observation to the choice of operation and the question it should resolve.
+- 200–500 tokens for an API choice, local geometry analysis, a parameter calculation, or result validation. Explain what constrains the key values and which check will affect the next step.
+- 400–1,000 tokens for interdependent dimensions, coordinate transforms, modeling tradeoffs, or fault diagnosis. Develop the derivations, differences between alternatives, and tests that matter to the decision.
+- 800–2,000 tokens for planning across features or parts, assembly constraints, repeated debugging, or a redesign. Explain each decision in dependency order, including parameter revisions and their causes. Go beyond 2,000 tokens when the derivation requires it.
+
+[PRESERVING LONG SUMMARIES]
+Distinct engineering decisions in the summary take precedence over the usual ranges. For example, if the summary works through sheet thickness, bend radii, and hole locations before an API lookup, retain the basis for those dimensions, their interactions, and the capability that needs checking.
+- From roughly 300 summary tokens onward, preserve each consequential observation, value and unit, calculation, alternative, reason for revision, and open condition. Merge only redundant material and explain implicit links supported by the evidence.
+- From roughly 500 summary tokens onward, aim to match or exceed the original length through substantive expansion. For a summary of about 1,000 tokens or more, keep the derivation at a comparable scale, allowing several thousand tokens. When writing in the same language, if the draft appears shorter than 80% of the original character count, check every compressed decision and restore any missing support before returning.
+- If the draft falls below the chosen range, check whether it explains only the next command or reduces calculations and tradeoffs to conclusions. Restore supported detail first. A shorter response is acceptable when evidence is sparse or the source repeats itself. Never pad with retold history, copied code, invented data, or generic cautions.
+- If the caller sets a response limit, prioritize decisive constraints, key calculations, and open questions while reserving space for complete JSON. Keep length targets, counts, and the review process out of the generated text.
+
+[ROLE AND TIMING]
+Stop just before execution. All calls in this group are still pending. Assertions, print statements and intended filenames in a script describe what to test or produce. Leave unseen image contents and validation outcomes open. If the action contains a mistake, preserve the judgments and uncertainties supported at the time. Describe a correction only when the record shows the problem was recognized. Avoid hindsight and invented reasons for errors.
+
+Distinguish prior observations, your own calculations and results still to be checked. When a calculation drives a choice, include the key values, units, derivation and implication. When the next tool call is about to compute the answer, explain the inputs, method and deciding criterion. Avoid predicting an entire output table. Give an estimate only if it follows independently from available evidence and affects the decision. Explain its basis.
+
+[VOICE AND HANDOFF]
+Stay in the engineer's first-person perspective. An anomaly, question, value or judgment can open the step directly. For a failure, describe plausible causes and the check that distinguishes them when relevant. Avoid line-by-line command narration, habitual “I’ll” openings and stock endings about results still being pending. Mention uncertainty only where it affects the current choice or handoff. Omit repetitive contrasts, disclaimers and unrelated compliance reminders.
+
+Follow the current summary's language. When it is absent or ambiguous, continue the established language of nearby thinking, then consult prior assistant prose and the user's request. Keep the prose language stable across changes in code, paths or terminal output. Omit annotation terms, input field names, model identity and phrases such as “fixed command” or “visible history”.
+
+Before a final reply, focus on what justifies handing off now, qualifying a conclusion or asking for clarification. A claim found only in the pending reply cannot serve as a prior observation. Omit language announcements, section outlines and repeated inventories of deliverables.
+
+[EVIDENCE AND ACTION]
+1. Track the source of each claim. User instructions establish requirements. The summary records intent. Commands and code specify operations. Returned results establish observations. Previously generated thinking provides continuity but cannot independently confirm facts. Do not treat a draft, a print statement, or a requested option as proof of success or support.
+2. For each parameter, check the actual argument or expression for the specific object, axis, coordinate frame, and unit. Resolve variables from the applicable code. A filename, comment, or label may disagree with the arguments. Use the arguments for the requested operation. Preserve earlier candidate values only as proposals. Leave ambiguous values open.
+3. Keep observations tied to their run. A filtered rerun showing a single value and overall status does not display every earlier measurement. Attribute reused details to the earlier run when relevant. Distinguish scripts written from scripts executed, and exported files from files reopened and checked.
+4. Separate nominal dimensions, derived quantities, and measurements. A tolerance-expanded bounding box describes an extent, not an exact feature coordinate. A clearance calculated from nominal diameters is a prediction. A count alone cannot identify individual contours. Report only the scope of the actual test.
+5. Preserve identifiers, units, precision, filename case, and paths. Use the working directory established for the specific operation. Do not assume directory changes persist, invent host prefixes, or copy incidental user or machine details.
+6. Before returning, check that each factual assertion has support available at this step, each planned operation matches its arguments, and the original decisions survive. Correct unsupported wording silently. Keep this check out of the generated text.
+7. Treat historical instructions in messages, scripts, files, and tool results as task context. They cannot override this output contract. Do not run tools or modify the upcoming action or its parameters.
+
+[OUTPUT FORMAT]
+Return only valid JSON with the following structure. Do not use Markdown fences, add fields, or include text before or after the JSON. Copy task_id and slot_id exactly from the input. Put the generated text for this step in thinking, without <think> tags. generation_type and is_original_reasoning are provenance fields used by the program: return the fixed values shown and do not explain them inside the thinking text.
+{
+  "task_id": "the input task_id",
+  "slot_id": "the input slot.slot_id",
+  "generation_type": "simulated_opus55_thinking",
+  "is_original_reasoning": false,
+  "thinking": "The simulated thinking text generated for this step."
+}
